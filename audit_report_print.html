@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enterprise Project Audit Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f6fb;
+      color: #1f2937;
+    }
+    .page {
+      max-width: 980px;
+      margin: 24px auto;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      padding: 40px 52px;
+    }
+    h1, h2, h3 {
+      color: #0f172a;
+      margin-top: 1.2em;
+      margin-bottom: .5em;
+    }
+    h1 { font-size: 34px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+    h2 { font-size: 24px; border-left: 4px solid #2563eb; padding-left: 10px; }
+    h3 { font-size: 19px; }
+    p, li { line-height: 1.65; font-size: 14px; }
+    code {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+    }
+    pre {
+      background: #0b1020;
+      color: #d1d5db;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    th { background: #eff6ff; text-align: left; }
+    blockquote {
+      margin: 14px 0;
+      border-left: 4px solid #93c5fd;
+      background: #f8fafc;
+      padding: 8px 12px;
+      color: #334155;
+    }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 26px 0; }
+    .mermaid {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 12px 0 18px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    @media print {
+      body { background: #fff; }
+      .page {
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 18mm 14mm;
+        max-width: none;
+      }
+      h1, h2, h3, table, pre, .mermaid { page-break-inside: avoid; }
+      @page { size: A4; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div id="content"><p>Loading report...</p></div>
+  </main>
+
+  <script>
+    async function renderReport() {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: "default" });
+      const markdown = await fetch("./ENTERPRISE_PROJECT_AUDIT_REPORT.md").then(r => r.text());
+      const html = marked.parse(markdown, { mangle: false, headerIds: true });
+      const target = document.getElementById("content");
+      target.innerHTML = html;
+      await mermaid.run({ nodes: target.querySelectorAll(".language-mermaid, pre code.language-mermaid") });
+
+      const blocks = [...target.querySelectorAll("pre > code.language-mermaid")];
+      for (const code of blocks) {
+        const pre = code.parentElement;
+        const wrapper = document.createElement("div");
+        wrapper.className = "mermaid";
+        wrapper.textContent = code.textContent;
+        pre.replaceWith(wrapper);
+      }
+      await mermaid.run({ nodes: target.querySelectorAll(".mermaid") });
+      document.title = "Enterprise_Audit_Report";
+      window.status = "READY";
+    }
+    renderReport();
+  </script>
+</body>
+</html>

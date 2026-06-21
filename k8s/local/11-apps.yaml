@@ -1,0 +1,437 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        - name: wait-postgres
+          image: postgres:15-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h postgres-svc -p 5432 -U postgres; do
+                echo waiting for postgres...
+                sleep 2
+              done
+        - name: wait-redis
+          image: redis:7-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until redis-cli -h redis-svc ping | grep -q PONG; do
+                echo waiting for redis...
+                sleep 2
+              done
+      containers:
+        - name: backend
+          image: interviewai/backend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: backend-secrets
+          env:
+            - name: FLASK_ENV
+              value: production
+            - name: GUNICORN_WORKERS
+              value: "2"
+            - name: DB_HOST
+              value: postgres-svc
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_USER
+              value: postgres
+            - name: DB_PASSWORD
+              value: admin123
+            - name: DB_NAME
+              value: ai_interviewer
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/resumes
+            - name: uploads
+              mountPath: /app/static/audio
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: backend-uploads
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proctor-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: proctor-service
+  template:
+    metadata:
+      labels:
+        app: proctor-service
+    spec:
+      containers:
+        - name: proctor-service
+          image: interviewai/proctor-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5051
+          envFrom:
+            - secretRef:
+                name: backend-secrets
+          env:
+            - name: FLASK_ENV
+              value: production
+            - name: DB_HOST
+              value: postgres-svc
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_USER
+              value: postgres
+            - name: DB_PASSWORD
+              value: admin123
+            - name: DB_NAME
+              value: ai_interviewer
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5051
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: interviewai/frontend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: HOSTNAME
+              value: "0.0.0.0"
+            - name: NEXT_PUBLIC_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_AUTH_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_ADMIN_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_PAYMENT_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_INTERVIEW_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_CODE_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_RESUME_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_MEDIA_API_URL
+              value: same-origin
+            - name: NEXT_PUBLIC_PROCTOR_API_URL
+              value: same-origin
+            - name: INTERNAL_BACKEND_URL
+              value: http://backend-svc:5000
+            - name: INTERNAL_AUTH_URL
+              value: http://auth-svc:5002
+            - name: INTERNAL_ADMIN_URL
+              value: http://admin-svc:5003
+            - name: INTERNAL_PAYMENT_URL
+              value: http://payment-svc:5004
+            - name: INTERNAL_INTERVIEW_URL
+              value: http://interview-svc:5005
+            - name: INTERNAL_CODE_URL
+              value: http://code-svc:5006
+            - name: INTERNAL_RESUME_URL
+              value: http://resume-svc:5007
+            - name: INTERNAL_MEDIA_URL
+              value: http://media-svc:5009
+            - name: INTERNAL_PROCTOR_URL
+              value: http://proctor-svc:5051
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: interviewai/auth-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5002
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: admin-service
+  template:
+    metadata:
+      labels:
+        app: admin-service
+    spec:
+      containers:
+        - name: admin-service
+          image: interviewai/admin-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5003
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: interviewai/payment-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5004
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interview-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: interview-service
+  template:
+    metadata:
+      labels:
+        app: interview-service
+    spec:
+      containers:
+        - name: interview-service
+          image: interviewai/interview-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5005
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code-service
+  template:
+    metadata:
+      labels:
+        app: code-service
+    spec:
+      containers:
+        - name: code-service
+          image: interviewai/code-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5006
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resume-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resume-service
+  template:
+    metadata:
+      labels:
+        app: resume-service
+    spec:
+      containers:
+        - name: resume-service
+          image: interviewai/resume-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5007
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: media-service
+  template:
+    metadata:
+      labels:
+        app: media-service
+    spec:
+      containers:
+        - name: media-service
+          image: interviewai/media-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5009
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi

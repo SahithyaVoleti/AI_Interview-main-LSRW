@@ -1,0 +1,221 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: always
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: ai_interviewer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_interviewer"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+
+  backend:
+    build: ./backend
+    container_name: ai_interviewer_gateway
+    ports:
+      - "5000:5000"
+    volumes:
+      - proctor_evidence:/data/evidence
+    env_file:
+      - ./backend/.env
+      - ./backend/.env.docker
+    environment:
+      - EVIDENCE_DIR=/data/evidence
+      - PROCTOR_SERVICE_URL=http://proctor-service:5051
+      - AUTH_SERVICE_URL=http://auth-service:5002
+      - ADMIN_SERVICE_URL=http://admin-service:5003
+      - PAYMENT_SERVICE_URL=http://payment-service:5004
+      - INTERVIEW_SERVICE_URL=http://interview-service:5005
+      - CODE_SERVICE_URL=http://code-service:5006
+      - RESUME_SERVICE_URL=http://resume-service:5007
+      - MEDIA_SERVICE_URL=http://media-service:5009
+      - PROCTOR_SERVICE_URL=http://proctor-service:5051
+      - REDIS_URL=redis://redis:6379/0
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=admin123
+      - DB_NAME=ai_interviewer
+      - DATABASE_URL=postgresql://postgres:admin123@postgres:5432/ai_interviewer
+      - TTS_VOICE=en-US-BrianNeural
+      - TTS_RATE=-10%
+      - TTS_VOLUME=+8%
+      - TTS_PITCH=-4Hz
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      admin-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+      interview-service:
+        condition: service_started
+      code-service:
+        condition: service_started
+      resume-service:
+        condition: service_started
+      media-service:
+        condition: service_started
+      proctor-service:
+        condition: service_started
+    restart: always
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    ports: ["5002:5002"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: admin-service/Dockerfile
+    ports: ["5003:5003"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    ports: ["5004:5004"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  interview-service:
+    build:
+      context: .
+      dockerfile: interview-service/Dockerfile
+    ports: ["5005:5005"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  code-service:
+    build:
+      context: .
+      dockerfile: code-service/Dockerfile
+    ports: ["5006:5006"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  resume-service:
+    build:
+      context: .
+      dockerfile: resume-service/Dockerfile
+    ports: ["5007:5007"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  media-service:
+    build:
+      context: .
+      dockerfile: media-service/Dockerfile
+    ports: ["5009:5009"]
+    environment:
+      - MONOLITH_API_URL=http://backend:5000
+    restart: always
+
+  proctor-service:
+    build:
+      context: .
+      dockerfile: proctor-service/Dockerfile
+    ports: ["5051:5051"]
+    volumes:
+      - proctor_evidence:/data/evidence
+    env_file:
+      - ./backend/.env
+      - ./backend/.env.docker
+    environment:
+      - EVIDENCE_DIR=/data/evidence
+      - REDIS_URL=redis://redis:6379/0
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=admin123
+      - DB_NAME=ai_interviewer
+      - DATABASE_URL=postgresql://postgres:admin123@postgres:5432/ai_interviewer
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: always
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5000
+        NEXT_PUBLIC_AUTH_API_URL: http://localhost:5000
+        NEXT_PUBLIC_ADMIN_API_URL: http://localhost:5003
+        NEXT_PUBLIC_PAYMENT_API_URL: http://localhost:5004
+        NEXT_PUBLIC_INTERVIEW_API_URL: http://localhost:5005
+        NEXT_PUBLIC_CODE_API_URL: http://localhost:5006
+        NEXT_PUBLIC_RESUME_API_URL: http://localhost:5007
+        NEXT_PUBLIC_MEDIA_API_URL: http://localhost:5009
+        NEXT_PUBLIC_PROCTOR_API_URL: http://localhost:5051
+    container_name: ai_interviewer_frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000
+      - NEXT_PUBLIC_AUTH_API_URL=http://localhost:5000
+      - NEXT_PUBLIC_ADMIN_API_URL=http://localhost:5003
+      - NEXT_PUBLIC_PAYMENT_API_URL=http://localhost:5004
+      - NEXT_PUBLIC_INTERVIEW_API_URL=http://localhost:5005
+      - NEXT_PUBLIC_CODE_API_URL=http://localhost:5006
+      - NEXT_PUBLIC_RESUME_API_URL=http://localhost:5007
+      - NEXT_PUBLIC_MEDIA_API_URL=http://localhost:5009
+      - NEXT_PUBLIC_PROCTOR_API_URL=http://localhost:5051
+      - INTERNAL_BACKEND_URL=http://backend:5000
+      - INTERNAL_AUTH_URL=http://auth-service:5002
+      - INTERNAL_ADMIN_URL=http://admin-service:5003
+      - INTERNAL_PAYMENT_URL=http://payment-service:5004
+      - INTERNAL_INTERVIEW_URL=http://interview-service:5005
+      - INTERNAL_CODE_URL=http://code-service:5006
+      - INTERNAL_RESUME_URL=http://resume-service:5007
+      - INTERNAL_MEDIA_URL=http://media-service:5009
+      - INTERNAL_PROCTOR_URL=http://proctor-service:5051
+    depends_on:
+      - backend
+      - auth-service
+      - admin-service
+      - payment-service
+      - interview-service
+      - code-service
+      - resume-service
+      - media-service
+      - proctor-service
+    restart: always
+
+volumes:
+  postgres_data:
+  proctor_evidence:
+
+networks:
+  default:
+    name: ai_interviewer_network

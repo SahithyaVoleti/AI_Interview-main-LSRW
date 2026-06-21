@@ -1,0 +1,2 @@
+# Local Kubernetes secrets (copy from 04-secrets.example.yaml)
+k8s/local/secrets.yaml

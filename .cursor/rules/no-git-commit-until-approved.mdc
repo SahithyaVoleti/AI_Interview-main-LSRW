@@ -1,0 +1,12 @@
+---
+description: Do not create git commits unless the user explicitly asks to commit.
+alwaysApply: true
+---
+
+# Git commits — wait for explicit approval
+
+Do **not** run `git commit`, `git push`, or open pull requests unless the user explicitly asks in the current message.
+
+The user requested (May 2026): do not commit any changes until they say it is OK to commit again.
+
+When they ask to commit, follow the repository commit message style and never commit `.env`, credentials, or other secrets.

@@ -1,0 +1,422 @@
+# Replace AWS_ACCOUNT_ID with your AWS account ID before applying.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: backend-sa
+      containers:
+        - name: backend
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/backend:latest
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: backend-secrets
+          env:
+            - name: FLASK_ENV
+              value: production
+            - name: PAYMENT_TEST_MODE
+              value: "false"
+            - name: AWS_REGION
+              value: ap-south-1
+            # Explicit database variables – add these
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: DATABASE_URL
+            - name: SQLALCHEMY_DATABASE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: DATABASE_URL
+            - name: PGHOST
+              value: interviewai-postgres.ct6wkum0y7fh.ap-south-1.rds.amazonaws.com
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: interviewai
+            - name: PGPASSWORD
+              value: ChangeMe123!
+            - name: PGDATABASE
+              value: ai_interviewer
+            - name: DB_HOST
+              value: interviewai-postgres.ct6wkum0y7fh.ap-south-1.rds.amazonaws.com
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_USER
+              value: interviewai
+            - name: DB_PASSWORD
+              value: ChangeMe123!
+            - name: DB_NAME
+              value: ai_interviewer
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "2Gi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/auth-service:latest
+          ports:
+            - containerPort: 5002
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: admin-service
+  template:
+    metadata:
+      labels:
+        app: admin-service
+    spec:
+      containers:
+        - name: admin-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/admin-service:latest
+          ports:
+            - containerPort: 5003
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5003
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/payment-service:latest
+          ports:
+            - containerPort: 5004
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5004
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interview-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: interview-service
+  template:
+    metadata:
+      labels:
+        app: interview-service
+    spec:
+      containers:
+        - name: interview-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/interview-service:latest
+          ports:
+            - containerPort: 5005
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5005
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: code-service
+  template:
+    metadata:
+      labels:
+        app: code-service
+    spec:
+      containers:
+        - name: code-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/code-service:latest
+          ports:
+            - containerPort: 5006
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5006
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resume-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: resume-service
+  template:
+    metadata:
+      labels:
+        app: resume-service
+    spec:
+      containers:
+        - name: resume-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/resume-service:latest
+          ports:
+            - containerPort: 5007
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5007
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media-service
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: media-service
+  template:
+    metadata:
+      labels:
+        app: media-service
+    spec:
+      containers:
+        - name: media-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/media-service:latest
+          ports:
+            - containerPort: 5009
+          env:
+            - name: MONOLITH_API_URL
+              value: http://backend-svc:5000
+            - name: FLASK_ENV
+              value: production
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5009
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proctor-service
+  namespace: interviewai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: proctor-service
+  template:
+    metadata:
+      labels:
+        app: proctor-service
+    spec:
+      serviceAccountName: backend-sa
+      containers:
+        - name: proctor-service
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/proctor-service:latest
+          ports:
+            - containerPort: 5051
+          envFrom:
+            - secretRef:
+                name: backend-secrets
+          env:
+            - name: FLASK_ENV
+              value: production
+            - name: PAYMENT_TEST_MODE
+              value: "false"
+            - name: AWS_REGION
+              value: ap-south-1
+            - name: CORS_ORIGINS
+              value: "*"
+            - name: JUDGE0_RAPIDAPI_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: JUDGE0_RAPIDAPI_KEY
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5051
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "500m"      # Reduced from 2000m
+              memory: "1Gi"    # Reduced from 4Gi
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: interviewai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: 612882175930.dkr.ecr.ap-south-1.amazonaws.com/interviewai/frontend:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: HOSTNAME
+              value: "0.0.0.0"
+            - name: NEXT_PUBLIC_API_URL
+              value: "same-origin"
+            - name: INTERNAL_BACKEND_URL
+              value: http://backend-svc:5000
+            - name: INTERNAL_AUTH_URL
+              value: http://auth-svc:5002
+            - name: INTERNAL_ADMIN_URL
+              value: http://admin-svc:5003
+            - name: INTERNAL_PAYMENT_URL
+              value: http://payment-svc:5004
+            - name: INTERNAL_INTERVIEW_URL
+              value: http://interview-svc:5005
+            - name: INTERNAL_CODE_URL
+              value: http://code-svc:5006
+            - name: INTERNAL_RESUME_URL
+              value: http://resume-svc:5007
+            - name: INTERNAL_MEDIA_URL
+              value: http://media-svc:5009
+            - name: INTERNAL_PROCTOR_URL
+              value: http://proctor-svc:5051
+            - name: NEXT_PUBLIC_LSRW_API_URL
+              value: "/api/lsrw"          # if using ingress path, else "http://lsrw-svc:5001"
+            - name: NEXT_PUBLIC_GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: frontend-secrets
+                  key: GROQ_API_KEY
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"

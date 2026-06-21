@@ -1,0 +1,199 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: main-ingress
+  namespace: interviewai
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-south-1:612882175930:certificate/33b38b8b-04eb-402c-9d6d-d7abf6c3a5e0
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    kubernetes.io/ingress.class: alb
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api/auth
+        pathType: Prefix
+        backend:
+          service:
+            name: auth-svc
+            port:
+              number: 5002
+      - path: /api/user
+        pathType: Prefix
+        backend:
+          service:
+            name: auth-svc
+            port:
+              number: 5002
+      - path: /api/admin
+        pathType: Prefix
+        backend:
+          service:
+            name: admin-svc
+            port:
+              number: 5003
+      - path: /api/payment
+        pathType: Prefix
+        backend:
+          service:
+            name: payment-svc
+            port:
+              number: 5004
+      - path: /api/init_session
+        pathType: Prefix
+        backend:
+          service:
+            name: interview-svc
+            port:
+              number: 5005
+      - path: /api/upload_resume
+        pathType: Prefix
+        backend:
+          service:
+            name: interview-svc
+            port:
+              number: 5005
+      - path: /api/session
+        pathType: Prefix
+        backend:
+          service:
+            name: interview-svc
+            port:
+              number: 5005
+      - path: /api/interview
+        pathType: Prefix
+        backend:
+          service:
+            name: interview-svc
+            port:
+              number: 5005
+      - path: /api/run_code
+        pathType: Prefix
+        backend:
+          service:
+            name: code-svc
+            port:
+              number: 5006
+      - path: /api/submit_code
+        pathType: Prefix
+        backend:
+          service:
+            name: code-svc
+            port:
+              number: 5006
+      - path: /api/get_problems
+        pathType: Prefix
+        backend:
+          service:
+            name: code-svc
+            port:
+              number: 5006
+      - path: /api/prep_drills
+        pathType: Prefix
+        backend:
+          service:
+            name: code-svc
+            port:
+              number: 5006
+      - path: /api/report_violation
+        pathType: Prefix
+        backend:
+          service:
+            name: code-svc
+            port:
+              number: 5006
+      - path: /api/resume
+        pathType: Prefix
+        backend:
+          service:
+            name: resume-svc
+            port:
+              number: 5007
+      - path: /api/analyze-resume
+        pathType: Prefix
+        backend:
+          service:
+            name: resume-svc
+            port:
+              number: 5007
+      - path: /api/analyze_resume_ats
+        pathType: Prefix
+        backend:
+          service:
+            name: resume-svc
+            port:
+              number: 5007
+      - path: /resumes
+        pathType: Prefix
+        backend:
+          service:
+            name: resume-svc
+            port:
+              number: 5007
+      - path: /api/tts
+        pathType: Prefix
+        backend:
+          service:
+            name: media-svc
+            port:
+              number: 5009
+      - path: /api/transcribe
+        pathType: Prefix
+        backend:
+          service:
+            name: media-svc
+            port:
+              number: 5009
+      - path: /api/video
+        pathType: Prefix
+        backend:
+          service:
+            name: media-svc
+            port:
+              number: 5009
+      - path: /api/audio
+        pathType: Prefix
+        backend:
+          service:
+            name: media-svc
+            port:
+              number: 5009
+      - path: /api/generate_video
+        pathType: Prefix
+        backend:
+          service:
+            name: media-svc
+            port:
+              number: 5009
+      - path: /static
+        pathType: Prefix
+        backend:
+          service:
+            name: media-svc
+            port:
+              number: 5009
+      - path: /proctor
+        pathType: Prefix
+        backend:
+          service:
+            name: proctor-svc
+            port:
+              number: 5051
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: backend-svc
+            port:
+              number: 5000
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend-svc
+            port:
+              number: 3000

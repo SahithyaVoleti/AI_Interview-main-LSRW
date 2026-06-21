@@ -1,0 +1,261 @@
+[
+  {
+    "id": 1,
+    "title": "Factorial Calculation",
+    "description": "Read a non-negative integer n from stdin and print its factorial. For example, factorial of 5 is 120. Factorial of 0 is 1.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "math",
+    "test_cases": [
+      { "input": "5", "expected": "120", "visibility": "public" },
+      { "input": "0", "expected": "1", "visibility": "public" },
+      { "input": "3", "expected": "6", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Check Palindrome String",
+    "description": "Read a string from stdin and print True if it is a palindrome (reads the same forwards and backwards), otherwise print False.",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "strings",
+    "test_cases": [
+      { "input": "madam", "expected": "True", "visibility": "public" },
+      { "input": "hello", "expected": "False", "visibility": "public" },
+      { "input": "racecar", "expected": "True", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "FizzBuzz",
+    "description": "Read integer n from stdin. Print numbers from 1 to n separated by spaces. For multiples of 3 print Fizz, for multiples of 5 print Buzz, and for multiples of both print FizzBuzz.",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "loops",
+    "test_cases": [
+      { "input": "5", "expected": "1 2 Fizz 4 Buzz", "visibility": "public" },
+      { "input": "15", "expected": "1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Find Maximum Element",
+    "description": "Read a comma-separated list of integers from stdin (e.g. 1, 5, 3, 9, 2) and print the maximum value.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "arrays",
+    "test_cases": [
+      { "input": "1, 5, 3, 9, 2", "expected": "9", "visibility": "public" },
+      { "input": "-10, -5, -20, -1", "expected": "-1", "visibility": "public" },
+      { "input": "100", "expected": "100", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Count Vowels",
+    "description": "Read a string from stdin and print the number of vowels (a, e, i, o, u). Matching is case-insensitive.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "strings",
+    "test_cases": [
+      { "input": "Hello World", "expected": "3", "visibility": "public" },
+      { "input": "Python Programming", "expected": "4", "visibility": "public" },
+      { "input": "Fly", "expected": "0", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Add Two Numbers",
+    "description": "Read two integers from stdin (on one line, separated by whitespace) and print their sum.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "math",
+    "test_cases": [
+      { "input": "3 7", "expected": "10", "visibility": "public" },
+      { "input": "12 88", "expected": "100", "visibility": "public" },
+      { "input": "-5 5", "expected": "0", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Check Even or Odd",
+    "description": "Read an integer n from stdin. Print Even if n is even, otherwise print Odd.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "conditions",
+    "test_cases": [
+      { "input": "4", "expected": "Even", "visibility": "public" },
+      { "input": "7", "expected": "Odd", "visibility": "public" },
+      { "input": "0", "expected": "Even", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Reverse a String",
+    "description": "Read a string from stdin and print the reversed string.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "strings",
+    "test_cases": [
+      { "input": "hello", "expected": "olleh", "visibility": "public" },
+      { "input": "abcd", "expected": "dcba", "visibility": "public" },
+      { "input": "a", "expected": "a", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Sum of Digits",
+    "description": "Read a non-negative integer from stdin and print the sum of its digits.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "math",
+    "test_cases": [
+      { "input": "123", "expected": "6", "visibility": "public" },
+      { "input": "99", "expected": "18", "visibility": "public" },
+      { "input": "1000", "expected": "1", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Reverse a Number",
+    "description": "Read an integer from stdin and print the number with its digits reversed. Preserve sign for negative numbers.",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "math",
+    "test_cases": [
+      { "input": "1234", "expected": "4321", "visibility": "public" },
+      { "input": "100", "expected": "1", "visibility": "public" },
+      { "input": "-120", "expected": "-21", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Prime Number Check",
+    "description": "Read an integer n (n >= 2) from stdin. Print Prime if n is prime, otherwise print Not Prime.",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "math",
+    "test_cases": [
+      { "input": "7", "expected": "Prime", "visibility": "public" },
+      { "input": "10", "expected": "Not Prime", "visibility": "public" },
+      { "input": "2", "expected": "Prime", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "GCD of Two Numbers",
+    "description": "Read two positive integers from stdin (separated by whitespace) and print their greatest common divisor (GCD).",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "math",
+    "test_cases": [
+      { "input": "12 18", "expected": "6", "visibility": "public" },
+      { "input": "7 13", "expected": "1", "visibility": "public" },
+      { "input": "100 25", "expected": "25", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Nth Fibonacci Number",
+    "description": "Read a non-negative integer n from stdin and print the nth Fibonacci number (F(0)=0, F(1)=1).",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "math",
+    "test_cases": [
+      { "input": "0", "expected": "0", "visibility": "public" },
+      { "input": "6", "expected": "8", "visibility": "public" },
+      { "input": "10", "expected": "55", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Celsius to Fahrenheit",
+    "description": "Read a Celsius temperature from stdin and print the Fahrenheit equivalent rounded to 2 decimal places. Formula: F = C * 9/5 + 32.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "conversion",
+    "test_cases": [
+      { "input": "0", "expected": "32.00", "visibility": "public" },
+      { "input": "100", "expected": "212.00", "visibility": "public" },
+      { "input": "37", "expected": "98.60", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Maximum of Three Numbers",
+    "description": "Read three integers from stdin (separated by whitespace) and print the largest one.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "conditions",
+    "test_cases": [
+      { "input": "3 9 5", "expected": "9", "visibility": "public" },
+      { "input": "-1 -5 -3", "expected": "-1", "visibility": "public" },
+      { "input": "7 7 2", "expected": "7", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Check Leap Year",
+    "description": "Read a year from stdin. Print Leap if it is a leap year, otherwise print Not Leap. A year is leap if divisible by 4, except centuries unless divisible by 400.",
+    "type": "stdin",
+    "difficulty": 2,
+    "category": "conditions",
+    "test_cases": [
+      { "input": "2024", "expected": "Leap", "visibility": "public" },
+      { "input": "1900", "expected": "Not Leap", "visibility": "public" },
+      { "input": "2000", "expected": "Leap", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "Multiply Two Numbers",
+    "description": "Read two integers from stdin (separated by whitespace) and print their product.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "math",
+    "test_cases": [
+      { "input": "6 7", "expected": "42", "visibility": "public" },
+      { "input": "-3 4", "expected": "-12", "visibility": "public" },
+      { "input": "0 99", "expected": "0", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "Square of Number",
+    "description": "Read an integer from stdin and print its square.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "math",
+    "test_cases": [
+      { "input": "5", "expected": "25", "visibility": "public" },
+      { "input": "-4", "expected": "16", "visibility": "public" },
+      { "input": "0", "expected": "0", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 19,
+    "title": "Count Words",
+    "description": "Read a line of text from stdin and print the number of words. Words are separated by whitespace.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "strings",
+    "test_cases": [
+      { "input": "hello world", "expected": "2", "visibility": "public" },
+      { "input": "one", "expected": "1", "visibility": "public" },
+      { "input": "  spaced   out  ", "expected": "2", "visibility": "hidden" }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Sum of First N Numbers",
+    "description": "Read a positive integer N from stdin and print the sum 1 + 2 + ... + N.",
+    "type": "stdin",
+    "difficulty": 1,
+    "category": "loops",
+    "test_cases": [
+      { "input": "5", "expected": "15", "visibility": "public" },
+      { "input": "1", "expected": "1", "visibility": "public" },
+      { "input": "10", "expected": "55", "visibility": "hidden" }
+    ]
+  }
+]

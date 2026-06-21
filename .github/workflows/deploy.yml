@@ -1,0 +1,65 @@
+name: Build and Deploy to EKS
+
+on:
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: ap-south-1
+  EKS_CLUSTER: interviewai
+  K8S_NAMESPACE: interviewai
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        run: |
+          aws ecr get-login-password --region $AWS_REGION | \
+          docker login --username AWS --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.$AWS_REGION.amazonaws.com
+
+      - name: Build and push images
+        env:
+          ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          build_push() {
+            local name=$1
+            local context=$2
+            local dockerfile=$3
+            docker build -t $ECR_REGISTRY/interviewai/$name:$IMAGE_TAG -f $dockerfile $context
+            docker push $ECR_REGISTRY/interviewai/$name:$IMAGE_TAG
+          }
+          build_push backend ./backend backend/Dockerfile
+          build_push frontend . frontend/Dockerfile
+          build_push auth-service . auth-service/Dockerfile
+          build_push admin-service . admin-service/Dockerfile
+          build_push payment-service . payment-service/Dockerfile
+          build_push interview-service . interview-service/Dockerfile
+          build_push code-service . code-service/Dockerfile
+          build_push resume-service . resume-service/Dockerfile
+          build_push media-service . media-service/Dockerfile
+          build_push proctor-service . proctor-service/Dockerfile
+
+      - name: Update kubeconfig
+        run: aws eks update-kubeconfig --name $EKS_CLUSTER --region $AWS_REGION
+
+      - name: Roll out deployments
+        env:
+          ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          for dep in backend frontend auth-service admin-service payment-service interview-service code-service resume-service media-service proctor-service; do
+            kubectl set image deployment/$dep $dep=$ECR_REGISTRY/interviewai/$dep:$IMAGE_TAG -n $K8S_NAMESPACE
+          done
+          kubectl rollout status deployment/backend -n $K8S_NAMESPACE --timeout=300s
+          kubectl rollout status deployment/frontend -n $K8S_NAMESPACE --timeout=300s

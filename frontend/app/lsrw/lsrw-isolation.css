@@ -1,0 +1,43 @@
+/* Isolate embedded LSRW from Interview.AI globals (fonts, dark theme, CSS variables). */
+
+html.lsrw-route .lsrw-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--bg-app, #f9fafb);
+  color: var(--text-body, #4b5563);
+  isolation: isolate;
+}
+
+html.lsrw-route .lsrw-root button,
+html.lsrw-route .lsrw-root a,
+html.lsrw-route .lsrw-root [role="button"] {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+html.lsrw-route body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif !important;
+  background-color: #f9fafb !important;
+  color: #4b5563 !important;
+  overflow: auto !important;
+  letter-spacing: normal !important;
+}
+
+/* Interview globals use !important on headings; restore LSRW typography inside the shell. */
+html.lsrw-route .lsrw-root h1,
+html.lsrw-route .lsrw-root h2,
+html.lsrw-route .lsrw-root h3,
+html.lsrw-route .lsrw-root h4,
+html.lsrw-route .lsrw-root h5,
+html.lsrw-route .lsrw-root h6 {
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  color: var(--text-main, #111827) !important;
+  letter-spacing: -0.03em !important;
+}
+
+html.lsrw-route .lsrw-root button {
+  font-family: inherit !important;
+}

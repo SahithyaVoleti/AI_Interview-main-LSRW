@@ -1,0 +1,14 @@
+# Minimal deps for backend unit tests (no ML/CV stack).
+# Install: pip install -r requirements-test.txt
+flask
+flask-bcrypt
+flask-cors
+flask-limiter
+python-dotenv
+werkzeug
+requests
+redis
+PyJWT
+razorpay
+psycopg2-binary
+pytest

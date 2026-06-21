@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::612882175930:oidc-provider/oidc.eks.ap-south-1.amazonaws.com/id/AED3093C47FBE2388550B3D95D680F8F"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.ap-south-1.amazonaws.com/id/AED3093C47FBE2388550B3D95D680F8F:sub": "system:serviceaccount:external-secrets:external-secrets-sa"
+        }
+      }
+    }
+  ]
+}

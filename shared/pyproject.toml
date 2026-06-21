@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "interview-shared"
+version = "1.0.0"
+description = "Shared database, config, and workflow for Interview.AI services"
+requires-python = ">=3.10"
+dependencies = [
+  "flask-bcrypt>=1.0.0",
+  "psycopg2-binary>=2.9.0",
+  "python-dotenv>=1.0.0",
+  "flask-cors>=4.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["interview_shared*"]
